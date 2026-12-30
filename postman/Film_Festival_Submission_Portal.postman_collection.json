@@ -1,0 +1,143 @@
+{
+  "info": {
+    "name": "Film Festival Submission Portal (Lab 02)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "All 13 REST endpoints for the Spring Boot Lab 02 Film Festival Submission Portal."
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "profileId", "value": "1" },
+    { "key": "listingId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Filmmaker Profiles",
+      "item": [
+        {
+          "name": "1. Create Profile (Mira Sen)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/profiles",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Mira Sen\",\n  \"email\": \"mira@example.test\",\n  \"bio\": \"Independent documentary filmmaker\",\n  \"tags\": [\"documentary\"]\n}"
+            }
+          }
+        },
+        {
+          "name": "2. List All Profiles",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/profiles" }
+        },
+        {
+          "name": "3. Get Profile By ID",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/profiles/{{profileId}}" }
+        },
+        {
+          "name": "4. Replace Profile (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/profiles/{{profileId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Mira Sen\",\n  \"email\": \"mira@example.test\",\n  \"bio\": \"Updated independent documentary filmmaker\",\n  \"tags\": [\"documentary\", \"indie\"]\n}"
+            }
+          }
+        },
+        {
+          "name": "5. Patch Profile (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/profiles/{{profileId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bio\": \"Award-winning documentary filmmaker\"\n}"
+            }
+          }
+        },
+        {
+          "name": "6. Search Profiles By Tag",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/profiles/search?tag=DOCUMENTARY",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "profiles", "search"],
+              "query": [{ "key": "tag", "value": "DOCUMENTARY" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Film Entries",
+      "item": [
+        {
+          "name": "7. Create Listing (Night Market)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/listings",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Night Market\",\n  \"synopsis\": \"Short documentary about an evening market\",\n  \"tags\": [\"short-film\"],\n  \"ownerId\": {{profileId}}\n}"
+            }
+          }
+        },
+        {
+          "name": "8. List All Listings",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/listings" }
+        },
+        {
+          "name": "9. Get Listing By ID",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/listings/{{listingId}}" }
+        },
+        {
+          "name": "10. Replace Listing (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/listings/{{listingId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Night Market (Cut 2)\",\n  \"synopsis\": \"Revised cut of the evening market short\",\n  \"tags\": [\"short-film\", \"non-fiction\"],\n  \"ownerId\": {{profileId}}\n}"
+            }
+          }
+        },
+        {
+          "name": "11. Patch Listing (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/listings/{{listingId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Night Market Final\"\n}"
+            }
+          }
+        },
+        {
+          "name": "12. Search Listings By Tag",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/listings/search?tag=Short-Film",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "listings", "search"],
+              "query": [{ "key": "tag", "value": "Short-Film" }]
+            }
+          }
+        },
+        {
+          "name": "13. Get Listings By Owner",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/listings/by-owner/{{profileId}}"
+          }
+        }
+      ]
+    }
+  ]
+}
