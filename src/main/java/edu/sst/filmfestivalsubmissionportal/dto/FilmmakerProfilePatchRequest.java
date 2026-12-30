@@ -9,6 +9,7 @@ import java.util.Set;
 
 public class FilmmakerProfilePatchRequest {
 
+    // Presence flags are set inside each setter so omitted JSON keys stay distinct from explicit null.
     @Size(max = 255, message = "Name must not exceed 255 characters")
     private String name;
     @JsonIgnore

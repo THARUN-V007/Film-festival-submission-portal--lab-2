@@ -116,6 +116,7 @@ public class FilmmakerProfileService {
                         HttpStatus.NOT_FOUND, "Filmmaker profile not found with id: " + id));
     }
 
+    // Excludes the current profile ID so updating without changing email does not trigger a false conflict.
     private void ensureEmailAvailable(String normalizedEmail, Long currentProfileId) {
         Optional<FilmmakerProfile> existing = profileRepository.findByEmailIgnoreCase(normalizedEmail);
         if (existing.isPresent() && !existing.get().getId().equals(currentProfileId)) {

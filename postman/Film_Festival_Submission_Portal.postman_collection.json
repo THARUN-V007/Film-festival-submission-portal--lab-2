@@ -2,7 +2,7 @@
   "info": {
     "name": "Film Festival Submission Portal (Lab 02)",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "All 13 REST endpoints for the Spring Boot Lab 02 Film Festival Submission Portal."
+    "description": "Covers all 13 endpoints for Lab 02. After running POST /api/profiles or POST /api/listings, copy the generated 'id' from the response into the collection variables 'profileId' and 'listingId' before running GET/PUT/PATCH/by-owner requests."
   },
   "variable": [
     { "key": "baseUrl", "value": "http://localhost:8080" },

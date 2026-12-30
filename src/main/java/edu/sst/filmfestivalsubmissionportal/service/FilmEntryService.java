@@ -107,6 +107,7 @@ public class FilmEntryService {
                 .toList();
     }
 
+    // Verify the owner exists first so unknown IDs return 404 instead of an empty list.
     @Transactional(readOnly = true)
     public List<FilmEntryResponse> findByOwnerId(Long ownerId) {
         getOwnerOrThrow(ownerId);
