@@ -1,7 +1,7 @@
 package edu.sst.filmfestivalsubmissionportal;
 
 import edu.sst.filmfestivalsubmissionportal.dto.FilmEntryCreateRequest;
-import edu.sst.filmfestivalsubmissionportal.dto.FilmEntryResponse;
+import edu.sst.filmfestivalsubmissionportal.dto.FilmEntryPageResponse;
 import edu.sst.filmfestivalsubmissionportal.dto.FilmmakerProfileCreateRequest;
 import edu.sst.filmfestivalsubmissionportal.dto.FilmmakerProfileResponse;
 import edu.sst.filmfestivalsubmissionportal.service.FilmEntryService;
@@ -54,21 +54,21 @@ class FilePersistenceVerificationTest {
             profileReq.setName("Mira Sen");
             profileReq.setEmail("mira@example.test");
             profileReq.setBio("Independent documentary filmmaker");
-            profileReq.setTags(Set.of("documentary"));
+            profileReq.setTags(List.of("documentary"));
             FilmmakerProfileResponse createdProfile = profileService.create(profileReq);
             miraId = createdProfile.getId();
 
             FilmEntryCreateRequest film1Req = new FilmEntryCreateRequest();
             film1Req.setTitle("Night Market");
             film1Req.setSynopsis("Short documentary about an evening market");
-            film1Req.setTags(Set.of("short-film"));
+            film1Req.setTags(List.of("short-film"));
             film1Req.setOwnerId(miraId);
             film1Id = entryService.create(film1Req).getId();
 
             FilmEntryCreateRequest film2Req = new FilmEntryCreateRequest();
             film2Req.setTitle("Harbor Dawn");
             film2Req.setSynopsis("Morning documentary at the docks");
-            film2Req.setTags(Set.of("documentary"));
+            film2Req.setTags(List.of("documentary"));
             film2Req.setOwnerId(miraId);
             film2Id = entryService.create(film2Req).getId();
         }
@@ -95,8 +95,9 @@ class FilePersistenceVerificationTest {
             assertEquals("Independent documentary filmmaker", reloadedProfile.getBio());
             assertEquals(Set.of("documentary"), reloadedProfile.getTags());
 
-            List<FilmEntryResponse> reloadedEntries = entryService.findByOwnerId(miraId);
-            assertEquals(2, reloadedEntries.size());
+            FilmEntryPageResponse reloadedEntries = entryService.findByOwnerId(miraId, 0, 10);
+            assertEquals(2, reloadedEntries.getTotalElements());
+            assertEquals(2, reloadedEntries.getContent().size());
             assertEquals(film1Id, entryService.findById(film1Id).getId());
             assertEquals("Night Market", entryService.findById(film1Id).getTitle());
             assertEquals(Set.of("short-film"), entryService.findById(film1Id).getTags());

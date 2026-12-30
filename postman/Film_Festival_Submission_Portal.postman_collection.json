@@ -1,8 +1,8 @@
 {
   "info": {
-    "name": "Film Festival Submission Portal (Lab 02)",
+    "name": "Film Festival Submission Portal (Lab 03)",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Covers all 13 endpoints for Lab 02. After running POST /api/profiles or POST /api/listings, copy the generated 'id' from the response into the collection variables 'profileId' and 'listingId' before running GET/PUT/PATCH/by-owner requests."
+    "description": "Covers all 13 Lab 03 endpoints with pagination, plus representative validation, boundary, and standardized error checks. After running POST /api/profiles or POST /api/listings, copy the generated 'id' from each response into the collection variables 'profileId' and 'listingId' before running GET/PUT/PATCH/by-owner requests."
   },
   "variable": [
     { "key": "baseUrl", "value": "http://localhost:8080" },
@@ -26,8 +26,19 @@
           }
         },
         {
-          "name": "2. List All Profiles",
-          "request": { "method": "GET", "url": "{{baseUrl}}/api/profiles" }
+          "name": "2. List All Profiles (Paginated)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/profiles?page=0&size=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "profiles"],
+              "query": [
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "10" }
+              ]
+            }
+          }
         },
         {
           "name": "3. Get Profile By ID",
@@ -58,14 +69,18 @@
           }
         },
         {
-          "name": "6. Search Profiles By Tag",
+          "name": "6. Search Profiles By Tag (Case-Insensitive, Paginated)",
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/api/profiles/search?tag=DOCUMENTARY",
+              "raw": "{{baseUrl}}/api/profiles/search?tag=DOCUMENTARY&page=0&size=10",
               "host": ["{{baseUrl}}"],
               "path": ["api", "profiles", "search"],
-              "query": [{ "key": "tag", "value": "DOCUMENTARY" }]
+              "query": [
+                { "key": "tag", "value": "DOCUMENTARY" },
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "10" }
+              ]
             }
           }
         }
@@ -87,8 +102,19 @@
           }
         },
         {
-          "name": "8. List All Listings",
-          "request": { "method": "GET", "url": "{{baseUrl}}/api/listings" }
+          "name": "8. List All Listings (Paginated)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/listings?page=0&size=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "listings"],
+              "query": [
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "10" }
+              ]
+            }
+          }
         },
         {
           "name": "9. Get Listing By ID",
@@ -119,22 +145,135 @@
           }
         },
         {
-          "name": "12. Search Listings By Tag",
+          "name": "12. Search Listings By Tag (Case-Insensitive, Paginated)",
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/api/listings/search?tag=Short-Film",
+              "raw": "{{baseUrl}}/api/listings/search?tag=Short-Film&page=0&size=10",
               "host": ["{{baseUrl}}"],
               "path": ["api", "listings", "search"],
-              "query": [{ "key": "tag", "value": "Short-Film" }]
+              "query": [
+                { "key": "tag", "value": "Short-Film" },
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "10" }
+              ]
             }
           }
         },
         {
-          "name": "13. Get Listings By Owner",
+          "name": "13. Get Listings By Owner (Paginated)",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/listings/by-owner/{{profileId}}"
+            "url": {
+              "raw": "{{baseUrl}}/api/listings/by-owner/{{profileId}}?page=0&size=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "listings", "by-owner", "{{profileId}}"],
+              "query": [
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "10" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lab 03 Validation, Pagination & Errors",
+      "item": [
+        {
+          "name": "Valid Page & Size (Profiles)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/profiles?page=0&size=2",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "profiles"],
+              "query": [
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "2" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Invalid Page & Size (400 ErrorResponse)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/profiles?page=-1&size=101",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "profiles"],
+              "query": [
+                { "key": "page", "value": "-1" },
+                { "key": "size", "value": "101" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Out-of-Range Page (200 Empty Content)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/listings?page=99&size=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "listings"],
+              "query": [
+                { "key": "page", "value": "99" },
+                { "key": "size", "value": "10" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Unknown Owner (404 ErrorResponse)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/listings/by-owner/99999?page=0&size=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "listings", "by-owner", "99999"],
+              "query": [
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "10" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Invalid Request Body (400 Field Errors)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/profiles",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"A\",\n  \"email\": \"not-an-email\",\n  \"bio\": \"Hi\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Duplicate Email (409 ErrorResponse)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/profiles",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Duplicate Maker\",\n  \"email\": \"MIRA@example.test\",\n  \"bio\": \"Testing case-insensitive duplicate email\",\n  \"tags\": []\n}"
+            }
+          }
+        },
+        {
+          "name": "Empty PATCH No-Op (200)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/profiles/{{profileId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
           }
         }
       ]

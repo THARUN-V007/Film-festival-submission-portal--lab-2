@@ -5,20 +5,22 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
-import java.util.Set;
+import java.util.ArrayList;
+import java.util.List;
 
 public class FilmEntryReplaceRequest {
 
     @NotBlank(message = "Title must not be blank")
-    @Size(max = 255, message = "Title must not exceed 255 characters")
+    @Size(min = 2, max = 100, message = "Title must be between 2 and 100 characters")
     private String title;
 
     @NotBlank(message = "Synopsis must not be blank")
-    @Size(max = 2000, message = "Synopsis must not exceed 2000 characters")
+    @Size(min = 5, max = 1000, message = "Synopsis must be between 5 and 1000 characters")
     private String synopsis;
 
     @NotNull(message = "Tags must not be null")
-    private Set<@NotBlank(message = "Tag must not be blank") @Size(max = 255, message = "Tag must not exceed 255 characters") String> tags;
+    @Size(max = 10, message = "Tags must contain at most 10 items")
+    private List<@NotBlank(message = "Tag must not be blank") @Size(min = 1, max = 40, message = "Tag must be between 1 and 40 characters") String> tags;
 
     @NotNull(message = "Owner ID must not be null")
     @Positive(message = "Owner ID must be a positive number")
@@ -32,7 +34,7 @@ public class FilmEntryReplaceRequest {
     }
 
     public void setTitle(String title) {
-        this.title = title;
+        this.title = title == null ? null : title.trim();
     }
 
     public String getSynopsis() {
@@ -40,15 +42,23 @@ public class FilmEntryReplaceRequest {
     }
 
     public void setSynopsis(String synopsis) {
-        this.synopsis = synopsis;
+        this.synopsis = synopsis == null ? null : synopsis.trim();
     }
 
-    public Set<String> getTags() {
+    public List<String> getTags() {
         return tags;
     }
 
-    public void setTags(Set<String> tags) {
-        this.tags = tags;
+    public void setTags(List<String> tags) {
+        if (tags == null) {
+            this.tags = null;
+            return;
+        }
+        List<String> trimmed = new ArrayList<>(tags.size());
+        for (String tag : tags) {
+            trimmed.add(tag == null ? null : tag.trim());
+        }
+        this.tags = trimmed;
     }
 
     public Long getOwnerId() {
