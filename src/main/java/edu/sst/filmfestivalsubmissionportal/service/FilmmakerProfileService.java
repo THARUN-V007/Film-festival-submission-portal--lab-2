@@ -188,7 +188,7 @@ public class FilmmakerProfileService {
     }
 
     private boolean isOffsetBeyondIntMax(int page, int size) {
-        return (long) page * (long) size > Integer.MAX_VALUE;
+        return (long) page * (long) size >= Integer.MAX_VALUE;
     }
 
     private FilmmakerProfilePageResponse emptyOutOfRangePage(int page, int size, long totalElements) {

@@ -172,7 +172,7 @@ public class FilmEntryService {
     }
 
     private boolean isOffsetBeyondIntMax(int page, int size) {
-        return (long) page * (long) size > Integer.MAX_VALUE;
+        return (long) page * (long) size >= Integer.MAX_VALUE;
     }
 
     private FilmEntryPageResponse emptyOutOfRangePage(int page, int size, long totalElements) {

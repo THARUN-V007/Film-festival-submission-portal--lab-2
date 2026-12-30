@@ -1007,7 +1007,49 @@ class FilmFestivalIntegrationTests {
                 .andExpect(jsonPath("$.page").value(Integer.MAX_VALUE))
                 .andExpect(jsonPath("$.size").value(100))
                 .andExpect(jsonPath("$.totalElements").value(1))
-                .andExpect(jsonPath("$.totalPages").value(1));
+                .andExpect(jsonPath("$.totalPages").value(1))
+                .andExpect(jsonPath("$.first").value(false))
+                .andExpect(jsonPath("$.last").value(true));
+
+        // Boundary at exact Integer.MAX_VALUE offset (page=2147483647, size=1) across all 5 endpoints
+        for (String[] req : new String[][]{
+                {"/api/profiles", ""},
+                {"/api/profiles/search", "documentary"},
+                {"/api/listings", ""},
+                {"/api/listings/search", "documentary"},
+                {"/api/listings/by-owner/" + miraId, ""}
+        }) {
+            var builder = get(req[0]).param("page", maxPage).param("size", "1");
+            if (!req[1].isEmpty()) {
+                builder.param("tag", req[1]);
+            }
+            mockMvc.perform(builder)
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.content", hasSize(0)))
+                    .andExpect(jsonPath("$.page").value(Integer.MAX_VALUE))
+                    .andExpect(jsonPath("$.size").value(1))
+                    .andExpect(jsonPath("$.totalElements").value(1))
+                    .andExpect(jsonPath("$.totalPages").value(1))
+                    .andExpect(jsonPath("$.first").value(false))
+                    .andExpect(jsonPath("$.last").value(true));
+        }
+
+        // No-match case at page=2147483647, size=1 -> first=true and last=true
+        mockMvc.perform(get("/api/profiles/search").param("tag", "nonexistent").param("page", maxPage).param("size", "1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content", hasSize(0)))
+                .andExpect(jsonPath("$.totalElements").value(0))
+                .andExpect(jsonPath("$.totalPages").value(0))
+                .andExpect(jsonPath("$.first").value(true))
+                .andExpect(jsonPath("$.last").value(true));
+
+        mockMvc.perform(get("/api/listings/search").param("tag", "nonexistent").param("page", maxPage).param("size", "1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content", hasSize(0)))
+                .andExpect(jsonPath("$.totalElements").value(0))
+                .andExpect(jsonPath("$.totalPages").value(0))
+                .andExpect(jsonPath("$.first").value(true))
+                .andExpect(jsonPath("$.last").value(true));
     }
 
     @Test
